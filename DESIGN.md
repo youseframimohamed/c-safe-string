@@ -49,10 +49,11 @@ File: `tests/test_safe_string.c`
 Contains automated tests covering:
 - Normal string operations.
 - Empty strings.
-- Null pointers.
+- NULL pointers.
 - Insufficient buffer capacity.
 - Invalid arguments.
 - Buffer boundary conditions.
+- Overlapping memory regions.
 
 ## 4. API Design
 
@@ -67,6 +68,7 @@ The function must:
 - Check the source string within its permitted capacity.
 - Ensure sufficient destination capacity.
 - Preserve null termination.
+- Handle overlapping source and destination memory regions safely.
 
 ### 4.2 Safe Concatenation
 
@@ -79,6 +81,7 @@ The function must:
 - Verify that both strings are properly null-terminated within their respective capacities.
 - Calculate the available destination capacity.
 - Prevent writes beyond the destination buffer.
+- Handle overlapping source and destination memory regions safely.
 
 ### 4.3 Safe Length
 
@@ -90,6 +93,7 @@ The function must:
 - Validate the input string and output pointer.
 - Search for the null terminator within the specified capacity.
 - Return the calculated length through the output parameter.
+- Report an error if the string is not null-terminated within the specified capacity.
 
 ### 4.4 Safe Trim
 
@@ -102,6 +106,7 @@ The function must:
 - Respect the specified buffer capacity.
 - Modify the string in place.
 - Preserve null termination.
+- Remove whitespace from both ends without changing internal whitespace.
 
 ## 5. Memory Safety Strategy
 
@@ -112,6 +117,7 @@ The library uses the following memory safety measures:
 - Bounded string scanning.
 - Correct null termination.
 - Prevention of out-of-bounds memory access.
+- Safe handling of overlapping memory regions.
 - No unnecessary dynamic memory allocation.
 
 ## 6. Error Handling
@@ -126,6 +132,9 @@ The available status codes are:
 | `SAFE_STRING_ERROR_NULL_POINTER` | A required pointer is NULL. |
 | `SAFE_STRING_ERROR_INSUFFICIENT_CAPACITY` | The destination buffer is too small. |
 | `SAFE_STRING_ERROR_INVALID_ARGUMENT` | An argument is invalid. |
+| `SAFE_STRING_ERROR_UNTERMINATED_STRING` | A string is not null-terminated within its specified capacity. |
+
+Failed string modification operations must not partially modify the destination string.
 
 ## 7. Technical Decisions
 

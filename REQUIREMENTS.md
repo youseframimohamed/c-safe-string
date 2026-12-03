@@ -11,7 +11,7 @@ The project aims to provide safer string manipulation functions by preventing co
 - Develop reusable string manipulation functions.
 - Prevent buffer overflows through explicit capacity checks.
 - Ensure proper null termination.
-- Handle invalid pointers safely.
+- Handle NULL pointers safely.
 - Provide clear error reporting.
 - Follow defensive programming principles.
 
@@ -20,35 +20,41 @@ The project aims to provide safer string manipulation functions by preventing co
 The library must provide four main operations:
 
 ### 3.1 Safe Copy
+
 - Copy a source string into a destination buffer.
 - Ensure the destination has sufficient capacity.
 - Prevent buffer overflow.
 - Preserve null termination.
+- Handle overlapping source and destination memory regions safely.
 
 ### 3.2 Safe Concatenation
+
 - Append a source string to an existing destination string.
 - Check the available destination capacity.
 - Prevent writing beyond buffer boundaries.
 - Preserve null termination.
+- Handle overlapping source and destination memory regions safely.
 
 ### 3.3 Safe Length
+
 - Calculate the length of a string.
 - Report the result through an output parameter.
 - Avoid reading beyond the permitted memory boundary.
 
 ### 3.4 Safe Trim
+
 - Remove leading and trailing whitespace.
 - Modify the string safely in place.
 - Preserve null termination.
-- Respect the destination buffer capacity.
+- Respect the provided buffer capacity.
 
 ## 4. Memory Safety Requirements
 
 - All relevant buffer operations must use explicit capacity information.
-- No operation must write beyond allocated memory.
-- Null pointers must be handled safely.
+- No operation must write beyond the provided buffer capacity.
+- NULL pointers must be handled safely.
 - String termination must be handled correctly.
-- Invalid inputs must not cause undefined behaviour.
+- Invalid arguments, including NULL pointers and invalid capacities, must be handled through appropriate error codes.
 - Buffer boundaries must always be respected.
 
 ## 5. Error Handling Requirements
@@ -57,7 +63,7 @@ The library must provide four main operations:
 - Invalid arguments must be detected.
 - Insufficient buffer capacity must be reported.
 - Errors must not result in memory corruption.
-- Failed operations must leave data in a safe state.
+- Failed string modification operations must not partially modify the destination string.
 
 ## 6. Technical Requirements
 
