@@ -429,6 +429,84 @@ void test_safe_trim_unterminated_string(void)
     assert(status == SAFE_STRING_ERROR_UNTERMINATED_STRING);
 }
 
+
+/* Boundary: capacity equals string length (no room for '\0'). */
+void test_safe_length_capacity_equals_length(void)
+{
+    size_t length = 10;
+
+    SafeStringStatus status = safe_length("Hello", 5, &length);
+
+    assert(status == SAFE_STRING_ERROR_UNTERMINATED_STRING);
+    assert(length == 0);
+}
+
+/* Source capacity smaller than the actual string length. */
+void test_safe_copy_source_capacity_too_small(void)
+{
+    char destination[10] = "Hello";
+
+    SafeStringStatus status =
+        safe_copy(destination, sizeof(destination), "World", 3);
+
+    assert(status == SAFE_STRING_ERROR_UNTERMINATED_STRING);
+    assert(strcmp(destination, "Hello") == 0);
+}
+
+/* A failed copy must not modify bytes beyond the declared destination capacity. */
+void test_safe_copy_does_not_write_past_buffer(void)
+{
+    char buffer[8];
+    memset(buffer, 'X', sizeof(buffer));
+
+    SafeStringStatus status =
+        safe_copy(buffer, 4, "Hello", sizeof("Hello"));
+
+    assert(status == SAFE_STRING_ERROR_INSUFFICIENT_CAPACITY);
+
+    for (size_t i = 0; i < sizeof(buffer); i++)
+    {
+        assert(buffer[i] == 'X');
+    }
+}
+
+/* Boundary: concatenation fills the destination buffer exactly. */
+void test_safe_concat_exact_capacity(void)
+{
+    char destination[12] = "Hello";
+
+    SafeStringStatus status =
+        safe_concat(destination, sizeof(destination),
+                    " World", sizeof(" World"));
+
+    assert(status == SAFE_STRING_OK);
+    assert(strcmp(destination, "Hello World") == 0);
+}
+
+/* Boundary: concatenation exceeds the destination capacity by one byte. */
+void test_safe_concat_one_byte_over(void)
+{
+    char destination[11] = "Hello";
+
+    SafeStringStatus status =
+        safe_concat(destination, sizeof(destination),
+                    " World", sizeof(" World"));
+
+    assert(status == SAFE_STRING_ERROR_INSUFFICIENT_CAPACITY);
+    assert(strcmp(destination, "Hello") == 0);
+}
+
+/* Trim tabs and newline characters as well as ordinary spaces. */
+void test_safe_trim_tabs_and_newlines(void)
+{
+    char text[] = "\t\n Hello \r\n";
+
+    SafeStringStatus status = safe_trim(text, sizeof(text));
+
+    assert(status == SAFE_STRING_OK);
+    assert(strcmp(text, "Hello") == 0);
+}
+
 /* ================= MAIN ================= */
 
 int main(void)
@@ -441,8 +519,9 @@ int main(void)
     test_safe_length_null_output();
     test_safe_length_zero_capacity();
     test_safe_length_unterminated_string();
+    test_safe_length_capacity_equals_length();
 
-    puts("6 safe_length tests passed.");
+    puts("7 safe_length tests passed.");
 
     puts("\nRunning safe_copy tests...");
 
@@ -456,8 +535,10 @@ int main(void)
     test_safe_copy_insufficient_capacity();
     test_safe_copy_overlapping_source();
     test_safe_copy_exact_capacity();
+    test_safe_copy_source_capacity_too_small();
+    test_safe_copy_does_not_write_past_buffer();
 
-    puts("10 safe_copy tests passed.");
+    puts("12 safe_copy tests passed.");
 
     puts("\nRunning safe_concat tests...");
 
@@ -473,8 +554,10 @@ int main(void)
     test_safe_concat_unterminated_source();
     test_safe_concat_insufficient_capacity();
     test_safe_concat_overlapping_source();
+    test_safe_concat_exact_capacity();
+    test_safe_concat_one_byte_over();
 
-    puts("12 safe_concat tests passed.");
+    puts("14 safe_concat tests passed.");
 
     puts("\nRunning safe_trim tests...");
 
@@ -485,10 +568,11 @@ int main(void)
     test_safe_trim_null_string();
     test_safe_trim_zero_capacity();
     test_safe_trim_unterminated_string();
+    test_safe_trim_tabs_and_newlines();
 
-    puts("7 safe_trim tests passed.");
+    puts("8 safe_trim tests passed.");
 
-    puts("\nAll 35 safe string tests passed successfully!");
+    puts("\nAll 41 safe string tests passed successfully!");
 
     return 0;
 }

@@ -19,22 +19,24 @@ C-Safe-String provides a collection of bounded string operations designed to red
 
 ## Project Structure
 
-    C-Safe-String/
-    |
-    |-- include/
-    |   |-- safe_string.h
-    |
-    |-- src/
-    |   |-- safe_string.c
-    |
-    |-- tests/
-    |   |-- test_safe_string.c
-    |
-    |-- README.md
-    |-- DESIGN.md
-    |-- REQUIREMENTS.md
-    |-- Makefile
-    |-- .gitignore
+```text
+C-Safe-String/
+|
+|-- include/
+|   |-- safe_string.h
+|
+|-- src/
+|   |-- safe_string.c
+|
+|-- tests/
+|   |-- test_safe_string.c
+|
+|-- README.md
+|-- DESIGN.md
+|-- REQUIREMENTS.md
+|-- Makefile
+|-- .gitignore
+```
 
 ## API Reference
 
@@ -71,15 +73,109 @@ The implementation validates inputs before modifying destination data, helping e
 
 ## Requirements
 
-- Windows operating system.
-- GCC compiler through MinGW.
-- `mingw32-make`.
 - C99-compatible compiler.
+- GCC.
+- Make build utility.
+
+For Windows development:
+- MinGW GCC.
+- `mingw32-make`.
 
 ## Building the Project
 
-Clone the repository:
+### Windows
+
+Build the project:
 
 ```bash
-git clone https://github.com/youseframimohamed/c-safe-string.git
-cd c-safe-string
+mingw32-make
+```
+
+Run the tests:
+
+```bash
+mingw32-make test
+```
+
+### Linux
+
+Compile the project:
+
+```bash
+gcc -Wall -Wextra -Werror -std=c99 -Iinclude src/safe_string.c tests/test_safe_string.c -o test_safe_string
+```
+
+Run the tests:
+
+```bash
+./test_safe_string
+```
+
+## Automated Testing
+
+The project includes automated unit tests covering the four main operations.
+
+| Test Group | Tests |
+|---|---:|
+| `safe_length` | 7 |
+| `safe_copy` | 12 |
+| `safe_concat` | 14 |
+| `safe_trim` | 8 |
+| **Total** | **41** |
+
+All 41 tests pass successfully.
+
+## Memory Safety Validation
+
+The project was additionally tested using AddressSanitizer and UndefinedBehaviorSanitizer.
+
+Validation environment:
+
+- Ubuntu 24.04 LTS.
+- GCC 13.3.0.
+- AddressSanitizer.
+- UndefinedBehaviorSanitizer.
+
+Compilation command:
+
+```bash
+gcc -Wall -Wextra -Werror -std=c99 -g -O1 \
+-fsanitize=address,undefined \
+-fno-omit-frame-pointer \
+-Iinclude src/safe_string.c tests/test_safe_string.c \
+-o test_safe_string_sanitized
+```
+
+Run the sanitised test executable:
+
+```bash
+./test_safe_string_sanitized
+```
+
+**Validation results:**
+
+- All 41 automated tests passed.
+- No AddressSanitizer errors were reported.
+- No UndefinedBehaviorSanitizer errors were reported.
+
+## Development Environments
+
+The project was successfully built and tested in the following environments:
+
+| Environment | Compiler | Result |
+|---|---|---|
+| Windows 11 | MinGW GCC 6.3.0 | 41/41 tests passed |
+| Ubuntu 24.04 (WSL2) | GCC 13.3.0 | 41/41 tests passed |
+
+## Project Status
+
+C-Safe-String is a completed learning project focused on defensive programming, bounded memory operations and software testing in C.
+
+Further improvements may be introduced as part of continued development.
+
+## Author
+
+Yousef Rami
+
+Computer Engineering and Embedded Systems
+Benha University

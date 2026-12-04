@@ -1,3 +1,4 @@
 *.o
 *.exe
 test_safe_string
+test_safe_string_sanitized
