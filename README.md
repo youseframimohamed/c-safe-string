@@ -71,6 +71,15 @@ The implementation validates inputs before modifying destination data, helping e
 - **Consistent Error Reporting:** Functions return explicit status codes.
 - **Predictable Failure Behaviour:** Invalid operations are validated before destination data is modified.
 
+## `strcpy` vs `strncpy`
+
+The standard C functions `strcpy` and `strncpy` have important limitations when handling string buffers.
+
+- **`strcpy`:** Copies a source string without checking the destination buffer capacity. If the destination is too small, this can result in a buffer overflow.
+- **`strncpy`:** Limits the number of characters copied, but does not always guarantee null termination when the source length reaches or exceeds the specified limit.
+
+C-Safe-String uses an explicit destination capacity and validates the source string before copying. This provides more predictable behaviour and helps prevent buffer overflows and unterminated strings.
+
 ## Requirements
 
 - C99-compatible compiler.
